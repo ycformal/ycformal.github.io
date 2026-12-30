@@ -5,14 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>QSTAR · Active Visual Perception for Long Video Understanding</title>
   <meta name="description" content="QSTAR uses a vision-language model’s own signals to choose which frames to examine next. Explore the sampling rounds and compare results across five video benchmarks.">
-  <meta name="theme-color" content="#faf9f5">
+  <meta name="theme-color" content="#1d37ed">
   <meta property="og:title" content="QSTAR · Active Visual Perception for Long Video Understanding">
   <meta property="og:description" content="A training-free method for finding the moments that answer a video question. Yichang Xu and Ling Liu, Georgia Tech.">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/type/Archivo.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script defer src="assets/trace.js"></script>
   <link rel="stylesheet" href="demo.css">
   <script defer src="main.js"></script>
+  <script defer src="assets/grids.js"></script>
+  <script defer src="scores.js"></script>
   <script defer src="demo.js"></script>
 </head>
 <body>
@@ -22,44 +25,59 @@
   <symbol id="code" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></symbol>
 </svg>
 <a class="skip" href="#main">Skip to content</a>
-<header class="wrap mast" id="top">
-  <a class="brand" href="#top" aria-label="QSTAR home"><img src="assets/mark.svg" alt="" width="38" height="38">QSTAR</a>
-  <nav aria-label="Project">
-    <a href="#demo">Demo</a>
-    <a href="#method">Method</a>
-    <a href="#results">Results</a>
-    <a class="repo" href="https://github.com/ycformal/QSTAR">GitHub <svg class="icon"><use href="#external"/></svg></a>
-  </nav>
-</header>
-<main id="main">
-  <section class="wrap hero" aria-labelledby="title">
+<header class="cover" id="top">
+  <div class="wrap mast">
+    <a class="brand" href="#top" aria-label="QSTAR home"><img src="assets/mark.svg" alt="" width="46" height="46"><span>Georgia Institute<br>of Technology</span></a>
+    <nav aria-label="Project">
+      <a href="#demo">Demo</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a class="repo" href="https://github.com/ycformal/QSTAR">GitHub <svg class="icon"><use href="#external"/></svg></a>
+    </nav>
+  </div>
+  <div class="wrap hero" id="main">
     <div class="intro">
-      <p class="eyebrow"><span class="dot"></span> ICLR 2027 <span class="slash">/</span> Georgia Tech</p>
-      <h1 id="title">Active Visual<br><em>Perception</em> for Long<br>Video Understanding</h1>
-      <p class="lead">QSTAR uses a vision-language model’s own signals to choose which video frames to look at next. It needs no additional training.</p>
-      <p class="authors"><a href="mailto:xuyichang@gatech.edu">Yichang Xu</a><span>·</span><a href="mailto:ling.liu@cc.gatech.edu">Ling Liu</a></p>
-      <p class="affiliation">Georgia Institute of Technology</p>
+      <div class="venue mono">ICLR 2027 <span></span> Video understanding</div>
+      <h1 id="title"><span class="word">QSTAR<svg viewBox="0 0 90 90" aria-hidden="true"><path d="M46 0C47 28 59 41 90 45C59 46 47 59 44 90C42 59 29 47 0 45C30 42 43 29 46 0Z"/></svg></span><span class="paper-name">Active Visual Perception for Long Video Understanding</span></h1>
+      <p class="authors"><a href="mailto:xuyichang@gatech.edu">Yichang Xu</a><span>/</span><a href="mailto:ling.liu@cc.gatech.edu">Ling Liu</a></p>
       <div class="actions">
-        <a class="button primary" href="#demo" id="start-demo"><svg class="icon"><use href="#play"/></svg>Play demo</a>
-        <a class="button" href="assets/dog.mp4" id="watch">Watch video <span class="duration">0:45</span></a>
-        <a class="code-link" href="https://github.com/ycformal/QSTAR"><svg class="icon"><use href="#code"/></svg>Code</a>
+        <a class="primary" href="#demo" id="start-demo"><svg class="icon"><use href="#play"/></svg>Play demo</a>
+        <a href="assets/dog.mp4" id="watch">Watch video <span class="duration">0:45</span></a>
       </div>
     </div>
-    <figure id="trace" aria-label="Interactive frame selection trace from NeXT-QA">
-      <div class="deck">
-        <span class="corner c1"></span><span class="corner c2"></span>
-        <span class="corner c3"></span><span class="corner c4"></span>
-        <div class="photo left"><img id="left" src="assets/frames/0.jpg" alt=""><span></span></div>
-        <div class="photo right"><img id="right" src="assets/frames/930.jpg" alt=""><span></span></div>
-        <div class="photo center"><img id="center" src="assets/frames/750.jpg" fetchpriority="high" alt="Dog lying in the yard with a tennis ball between its paws"><span id="timestamp">25.03 s</span><button type="button" id="play-here" aria-label="Play video from this frame"><svg class="icon"><use href="#play"/></svg></button></div>
+    <figure id="trace" aria-label="Drag the divider to compare the video frame with its saliency map">
+      <div class="montage">
+        <svg class="orbit" viewBox="0 0 700 556" fill="none" aria-hidden="true">
+          <path d="M86 452C-58 406 98 249 265 172C446 80 636 58 679 119C722 179 618 307 438 390C257 479 135 477 86 452" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M570 24L587 85M548 60L609 44M146 472L162 527M126 505L182 490" stroke="currentColor" stroke-width="1.7"/>
+          <circle cx="502" cy="97" r="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <div class="slice early"><img id="left" src="assets/frames/0.jpg" alt=""><span></span></div>
+        <div class="slice late"><img id="right" src="assets/frames/930.jpg" alt=""><span></span></div>
+        <div class="exposure" id="exposure">
+          <img id="center" src="assets/frames/750.jpg" fetchpriority="high" alt="A dog with a tennis ball between its paws"><span id="timestamp">25.02 s</span>
+          <img id="overlay" src="assets/maps/72.webp" alt="">
+          <div class="slider-line"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#eaff45"/><path d="M16 16L10 22L16 28M28 16L34 22L28 28" fill="none" stroke="#11152d" stroke-width="2.5"/></svg></div>
+          <input id="wipe" type="range" min="0" max="100" value="71" aria-label="Compare video and heatmap">
+          <button id="play-here" type="button" aria-label="Play from the selected frame"><svg class="icon"><use href="#play"/></svg></button>
+        </div>
+        <svg class="ball-trail" viewBox="0 0 320 112" fill="none" aria-hidden="true">
+          <path d="M4 71C60 113 165 95 289 42M6 77C63 114 155 101 264 54" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+          <g transform="translate(282 43) rotate(-25)"><circle r="28" fill="currentColor"/><path d="M-18 -21Q-3 -2 -16 23M19 -21Q2 1 19 21" stroke="#1a32db" stroke-width="2.4"/></g>
+        </svg>
       </div>
-      <figcaption>Why did the dog bend down at the fence?</figcaption>
+      <figcaption><span class="mono">Raw frame</span><span>Drag to compare</span><span class="mono">Heatmap</span></figcaption>
+    </figure>
+  </div>
+  <div class="wrap timeline-head">
+    <div class="tr-title"><span class="mono">NeXT-QA &nbsp; / &nbsp; 4914358389</span>Why did the dog bend down at the fence?</div>
+    <div class="graph-shell">
       <div class="chart">
         <svg viewBox="0 0 500 78" preserveAspectRatio="none" aria-hidden="true">
-          <defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ed502c" stop-opacity=".26"/><stop offset="1" stop-color="#ed502c" stop-opacity=".015"/></linearGradient></defs>
-          <path d="M0 72H500M0 40H500M0 8H500" stroke="#d9d7cf" stroke-dasharray="2 4"/>
+          <defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#eaff45" stop-opacity=".40"/><stop offset="1" stop-color="#eaff45" stop-opacity="0"/></linearGradient></defs>
+          <path d="M0 72H500M0 40H500M0 8H500" stroke="#f5f7ff" opacity=".32" stroke-dasharray="1 4"/>
           <path id="fill" fill="url(#fade)"/>
-          <path id="curve" fill="none" stroke="#e34b21" stroke-width="2.25" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+          <path id="curve" fill="none" stroke="#eaff45" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
         </svg>
         <div class="points" id="points" role="group" aria-label="Choose a sampled frame"></div>
         <div class="ticks mono"><span>0s</span><span>15s</span><span>30s</span><span>45s</span></div>
@@ -71,18 +89,19 @@
         </div>
         <output id="kl" class="mono" aria-live="polite">KL 0.0056</output>
       </div>
-      <p class="hint">Select a point to inspect a frame. Switch rounds to see how saliency changes.</p>
-      <p class="trace-note">For this example, the paper uses a larger stopping threshold <strong aria-label="tau equals 5e-1">τ = 5 × 10⁻¹</strong> to keep the demonstration short. The answer stays the same in later rounds.</p>
-      <noscript>JavaScript enables the interactive frame selector.</noscript>
-    </figure>
-  </section>
+    </div>
+    <p class="trace-note">For this example, the paper uses a larger stopping threshold <strong aria-label="tau equals 5e-1">τ = 5 × 10⁻¹</strong> to keep the demonstration short. The answer stays the same in later rounds.</p>
+  </div>
+</header>
+
+<main>
   <section class="wrap walkthrough" id="demo" aria-labelledby="demo-title">
     <div class="demo-title">
-      <h2 id="demo-title">How QSTAR finds the answer</h2>
-      <span class="mono">NeXT-QA &nbsp; / &nbsp; InternVL3-78B</span>
+      <div><div class="kicker">01 &nbsp; / &nbsp; Interactive replay</div><h2 id="demo-title">Follow the ball.</h2></div>
+      <button id="jump-score" type="button">See the score calculation <span>↘</span></button>
     </div>
     <div class="cinema" id="cinema">
-      <div class="chapters" role="group" aria-label="Animation chapters">
+      <div class="chapters" id="score" role="group" aria-label="Animation chapters">
         <button type="button" aria-pressed="true">Sample</button>
         <button type="button" aria-pressed="false">Score</button>
         <button type="button" aria-pressed="false">Estimate</button>
@@ -108,16 +127,23 @@
             <h3 id="story-title" aria-live="polite">Start with the whole yard.</h3>
             <p id="explain">Why did the dog bend down at the fence? QSTAR first looks across the entire clip.</p>
           </div>
-          <div class="plot">
+          <div id="arithmetic" hidden>
+            <div class="mathnav" role="group" aria-label="Score calculation steps">
+              <button type="button">Project</button><button type="button">Subtract</button>
+              <button type="button">Filter</button><button type="button">Average</button>
+            </div>
+            <div id="numbers"></div>
+          </div>
+          <div class="plot" id="plot">
             <div class="data-line"><span id="measure"></span><b id="figure"></b></div>
             <svg id="timeline" viewBox="0 0 640 148" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <linearGradient id="volume" x1="0" y1="0" x2="0" y2="1">
-                  <stop stop-color="#ff764d" stop-opacity=".38"/>
-                  <stop offset="1" stop-color="#ff764d" stop-opacity=".01"/>
+                  <stop stop-color="#6f94ff" stop-opacity=".38"/>
+                  <stop offset="1" stop-color="#6f94ff" stop-opacity=".01"/>
                 </linearGradient>
               </defs>
-              <path d="M0 12H640M0 70H640M0 128H640" stroke="#3c4440" stroke-dasharray="3 5"/>
+              <path d="M0 12H640M0 70H640M0 128H640" stroke="#3b4359" stroke-dasharray="3 5"/>
               <g id="density"></g>
               <g id="projections"></g>
               <g id="marks"></g>
@@ -130,45 +156,65 @@
       <div class="transport">
         <button class="go" id="go" aria-label="Play animation" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 20 12 7 20Z"/></svg></button>
         <span id="clock">0:00</span>
-        <input type="range" id="seek" min="0" max="45" value="0" step="0.05" aria-label="Animation time">
-        <span id="length">0:45</span>
+        <input type="range" id="seek" min="0" max="58" value="0" step="0.05" aria-label="Animation time">
+        <span id="length">0:58</span>
         <button id="reset" aria-label="Restart animation" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1.5 7M3 3v7h7"/></svg></button>
       </div>
     </div>
-    <p class="note legend-note">Select a frame to pause and inspect it. The heatmaps show the model’s visual evidence for its draft answer. Warmer colors indicate a stronger signal.</p>
-    <details class="math-note">
-      <summary>How the scores and samples are computed <span aria-hidden="true">+</span></summary>
-      <div class="recipe">
-        <article><h3>1. Score each patch</h3><p>For a meaningful draft token such as “ball,” take the dot product of each patch’s final hidden state and the token’s output weight. Keep positive values.</p><p class="formula">r = max(0, Hᵥ w<sub>ball</sub>)</p></article>
-        <article><h3>2. Isolate visual evidence</h3><p>Earlier text tokens also activate patches. Fit the contribution of their weighted map by least squares and subtract it. Filter the remaining map, then average over patches and selected tokens to get one score per frame.</p></article>
-        <article><h3>3. Pick the next 16</h3><p>Gaussian process regression fills gaps between measured frames. This visualization squares scores before normalizing them. The released sampler normalizes nonnegative scores directly. Both sample 16 evenly spaced levels of the cumulative distribution.</p></article>
+    <p class="note legend-note">Select any thumbnail to pause. The heatmap shows visual evidence for the model’s draft answer. Warmer colors mean stronger evidence.</p>
+  </section>
+  <section class="wrap lab" id="method">
+    <div class="kicker">02 &nbsp; / &nbsp; Saliency calculation</div>
+    <h2>One frame, 256 patches.</h2>
+    <div class="lab-intro">
+      <p>Each cell holds the average visual evidence for the draft’s content tokens. Move across the grid to inspect a patch, or drag the row control to watch the frame score take shape.</p>
+      <div class="pickers">
+        <label>Round <select id="lab-round" aria-label="Scoring round"></select></label>
+        <label>Frame <select id="lab-frame" aria-label="Scored frame"></select></label>
       </div>
-      <p class="note">The five rounds and 80 heatmaps come from an InternVL3-78B visualization of NeXT-QA clip 4914358389. The trace uses τ = 0.01. Its draft text guides frame selection. The final answer comes from a separate multiple-choice pass.</p>
+    </div>
+    <div class="workbench">
+      <figure class="matrix-box">
+        <div class="matrix-titles mono"><span>Model evidence</span><span>16 × 16</span></div>
+        <div id="matrix" role="grid" aria-label="Visual evidence by patch"></div>
+        <div class="scale mono"><span>Low</span><i></i><span>High</span></div>
+      </figure>
+      <div class="lab-sum">
+        <div class="draftline"><img id="lab-still" src="assets/frames/540.jpg" alt="Dog video at the selected time"><div><span id="lab-clock" class="mono">Round 1 / 18.02 s</span><p>Draft <strong id="draft">“chase ball”</strong></p><span id="patch-info" aria-live="polite"></span></div></div>
+        <div class="sum-line">
+          <span><b id="patch-total"></b><small>Patch sum</small></span>
+          <i>÷</i><span><b id="patch-count"></b><small>Patches</small></span>
+          <i>≈</i><span><b id="patch-mean"></b><small id="mean-label">Frame score</small></span>
+        </div>
+        <div class="rows-line"><label for="rows">Rows included</label><output for="rows" id="included">16 / 16</output></div>
+        <input id="rows" type="range" min="1" max="16" step="1" value="16">
+        <div class="lab-foot"><button type="button" id="sum-play">▶ &nbsp; Replay average</button><span id="logged"></span></div>
+      </div>
+    </div>
+    <p class="note" id="data-note">Patch values are estimated from the archived, color-coded heatmaps using a scale fitted across each round’s 16 recorded frame scores. The largest difference between a reconstructed mean and a recorded score is under 0.002. The recorded score is shown separately.</p>
+    <details class="math-note">
+      <summary>The math behind the heatmap <span aria-hidden="true">+</span></summary>
+      <div class="recipe">
+        <article><h3>Project</h3><p>For each meaningful draft token m, project the final hidden state of every visual token onto its output weight. ReLU clips negative matches to zero.</p><p class="formula">rₘ = max(0, Hᵥ wₘ)</p></article>
+        <article><h3>Subtract context</h3><p>Use the relevance of each earlier text token to weight its activation map. Fit their combined map uₘ to the raw map by least squares, subtract that contribution and clip at zero.</p><p class="formula">cₘ = max(0, rₘ − max(0, βₘ) uₘ)</p></article>
+        <article><h3>Filter and average</h3><p>Sort each 3 × 3 neighborhood and weight the ranks around the median. For each patch, average across the retained tokens. The mean of the 256 patch values gives one frame score S.</p><p class="formula">S = Σⱼ Σₘ RGF(cₘ)ⱼ / (256 × |M|)</p></article>
+      </div>
+    </details>
+    <details>
+      <summary>How the next 16 frames are chosen <span aria-hidden="true">+</span></summary>
+      <p class="note">The trace uses a saved InternVL3-78B visualization of NeXT-QA clip 4914358389. Gaussian process regression estimates scores between measured frames. The visualization squares scores before normalization. The release normalizes nonnegative scores directly. Both use 16 uniformly spaced levels of the cumulative distribution, including the endpoints.</p>
+      <p class="note">With the standard threshold τ = 0.01, KL reaches 0.0056 in round five. The unlabelled draft guides the search. A separate multiple-choice pass gives the final answer.</p>
+    </details>
+    <details>
+      <summary>System architecture <span aria-hidden="true">+</span></summary>
+      <a class="diagram" href="assets/architecture.jpg"><img loading="lazy" src="assets/architecture.jpg" alt="QSTAR alternates frame scoring and sampling, then selects frames for the final answer."></a>
     </details>
   </section>
-  <section class="wrap block" id="method">
-    <div class="section-name"><span class="num">01</span> Method</div>
+  <section class="wrap results" id="results">
+    <div class="kicker">03 &nbsp; / &nbsp; Benchmark results</div>
     <div class="content">
-      <h2>Where should the model look next?</h2>
-      <p class="body-text">The dog runs across the yard, then settles down with the ball between its paws. The question turns on a few seconds of a 45-second clip. In the example above, QSTAR examines 16 frames per round and uses what it learns to move the next set of samples.</p>
-      <div class="steps">
-        <article><span class="step-icon distribution" aria-hidden="true"></span><h3>Sample</h3><p>Start with evenly spaced frames. Use the model’s visual activations during answer generation to score each frame for this question.</p></article>
-        <article><span class="step-icon refine" aria-hidden="true"></span><h3>Refine</h3><p>Estimate saliency between observations with Gaussian process regression. Sample more densely around moments that carry evidence.</p></article>
-        <article><span class="step-icon stop" aria-hidden="true"></span><h3>Decide</h3><p>Stop when the KL divergence between updates falls below τ or the round limit is reached. Ask the model for an answer using the final frames.</p></article>
-      </div>
-      <p class="note">In the interactive trace above, KL falls to 0.0056 in the fifth round, below the standard threshold of 0.01. The dots show the measured scores. The line in the frame selector connects them as a visual guide.</p>
-      <details>
-        <summary>System architecture <span aria-hidden="true">+</span></summary>
-        <a class="diagram" href="assets/architecture.jpg" aria-label="Open full-size QSTAR architecture diagram"><img loading="lazy" src="assets/architecture.jpg" alt="QSTAR starts with a uniform sampling distribution and alternates frame scoring with refinement. The final stage can optionally fuse multiple branches."></a>
-        <p class="note">Figure 2. The main experiments use the core saliency branch. The appendix studies additional samplers and model fusion.</p>
-      </details>
-    </div>
-  </section>
-  <section class="wrap block" id="results">
-    <div class="section-name"><span class="num">02</span> Results</div>
-    <div class="content">
-      <h2>Same backbone, better frame selection.</h2>
-      <p class="body-text">With InternVL3-78B, QSTAR improves accuracy on all five benchmarks. The largest gain is on MLVU, where accuracy rises from 55.3% to 65.1%.</p>
+      <h2>Five benchmarks, one backbone.</h2>
+      <p class="body-text">QSTAR improves InternVL3-78B on each benchmark. MLVU sees the largest gain, from 55.3% to 65.1%.</p>
       <div class="result-head">
         <div class="legend"><span>InternVL3-78B</span><span>QSTAR</span></div>
         <label class="switch"><input type="checkbox" id="subtitles">Video-MME subtitles</label>

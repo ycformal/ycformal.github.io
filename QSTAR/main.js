@@ -8,6 +8,7 @@ let selected = 8;
 
 function showFrame(index) {
   selected = index;
+  byId("overlay").src = "assets/maps/" + String(iteration * 16 + index).padStart(2, "0") + ".webp";
   byId("play-here").title = "Play video from " + time(rounds[iteration].frames[index]);
   byId("play-here").setAttribute("aria-label", byId("play-here").title);
   const { frames, scores } = rounds[iteration];
@@ -97,3 +98,11 @@ function drawBars() {
 }
 byId("subtitles").addEventListener("change", drawBars);
 drawBars();
+
+const wipe = byId("wipe");
+function setWipe() {
+  byId("exposure").style.setProperty("--split",wipe.value+"%");
+  wipe.setAttribute("aria-valuetext",wipe.value + "% raw frame, " + (100-wipe.value) + "% heatmap");
+}
+wipe.addEventListener("input",setWipe);
+setWipe();

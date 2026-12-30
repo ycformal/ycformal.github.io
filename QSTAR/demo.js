@@ -8,9 +8,10 @@
   const player = el("cinema");
   const seek = el("seek");
   const play = el("go");
+  const scoreSteps = Array.from(document.querySelectorAll(".mathnav button"));
   const chapters = [...player.querySelectorAll(".chapters button")];
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const times = [0, 5.5, 17.5, 23.5, 31, 38, 45];
+  const times = [0, 5, 29, 35, 43, 51, 58];
   const duration = times.at(-1);
   const last = rounds.at(-1);
   const clock = t => "0:" + String(Math.floor(t)).padStart(2, "0");
@@ -22,9 +23,9 @@
   const xPos = frame => frame * 640 / 1347;
   const yPos = score => 128 - 108 * score;
   const frameFor = i => i === 90 ? 1347 : i * 15;
-  const warm = "#ff8058";
-  const lime = "#dafa81";
-  const cold = "#8d9b95";
+  const warm = "#82a6ff";
+  const lime = "#eaff45";
+  const cold = "#b1c0d3";
   const phaseNames = ["Sample", "Score", "Estimate", "Resample", "Refine", "Answer"];
   let t = 0, isPlaying = false, entered = false, stage = -1;
   let origin = 0, previousPaint = 0, raf = 0, inspection = null;
@@ -93,7 +94,7 @@
   const line = (x1,y1,x2,y2,color,width=1,alpha=1) =>
     '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+color+'" stroke-width="'+width+'" opacity="'+alpha+'"/>';
   const dot = (x,y,color,r=3.8) =>
-    '<circle cx="'+x+'" cy="'+y+'" fill="'+color+'" r="'+r+'" stroke="#181c1a" stroke-width="1.3"/>';
+    '<circle cx="'+x+'" cy="'+y+'" fill="'+color+'" r="'+r+'" stroke="#0b1021" stroke-width="1.3"/>';
   const curve = coords => coords.length < 2 ? "" :
     '<path d="M'+coords.join(" L")+' L'+coords.at(-1).split(" ")[0]+' 128 L0 128Z" fill="url(#volume)"/>'+
     '<path d="M'+coords.join(" L")+'" fill="none" stroke="'+warm+'" stroke-linejoin="round" stroke-width="2.2"/>';
@@ -176,7 +177,7 @@
         if (j===index && s===1) reveal = ease(clamp(scoreGrowth*2.25));
         const y = yPos(v * reveal);
         const active = index===j;
-        const color = active ? lime : s===5 ? "#fce2c7" : warm;
+        const color = active ? lime : s===5 ? "#ffffff" : warm;
         paths += line(x,128,x,y,color,active ? 2.2 : 1,active ? 1 : .55);
         fg += dot(x,y,color,active?6.5:4.1);
       });
@@ -237,20 +238,18 @@
     let i=6, heat=0, grid=0;
     if (s===0) {
       i=Math.min(15,Math.floor(16*u));
-      say("Scan the whole clip.", "Why did the dog bend down at the fence? QSTAR takes about two candidate frames per second. It starts with <b>16 evenly spaced views</b> of the 45-second video.");
+      say("Start with 16 frames.", "Why did the dog bend down at the fence? QSTAR takes about two candidate frames per second. It starts with <b>16 evenly spaced views</b> of the 45-second video.");
     } else if (s===1) {
-      if (u<.27) {
-        say("What supports “ball”?", "The model first suggests <b>“chase ball.”</b> QSTAR uses the meaningful words in this draft to score the images. Each frame is represented by a grid of visual tokens.");
-      } else if (u<.63) {
-        say("Light up the evidence.", "For each word, QSTAR measures how closely each patch’s features match that word’s output weights. It keeps positive matches and subtracts the signal explained by earlier text.");
-      } else {
-        say("One score per frame.", "QSTAR filters each map, then averages over patches and answer tokens. At <b>18.02 s</b>, the frame scores <b>0.988</b>. At 6.01 s, it scores 0.196.");
-        if (u>.89) i=2;
-      }
-      grid = clamp((u-.07)*10)*clamp((.66-u)*9);
-      heat = ease(clamp((u-.25)*3.3));
+      const sub = Math.min(3,Math.floor(u*4));
+      const progress = clamp(u*4-sub);
+      i = inspection ?? 6;
+      const shown = showArithmetic(sub,progress,i);
+      say(shown.title,shown.description);
+      grid = sub<3 ? .65 : .34;
+      heat = sub===0 ? ease(progress)*.74 : 1;
+      scoreSteps.forEach((button,j) => button.setAttribute("aria-pressed",String(j===sub)));
     } else if (s===2) {
-      say("Fill in the gaps.", "The orange dots are measured scores. Gaussian process regression estimates the other <b>75 scores</b> from nearby observations. The fitted curve rises around the middle of the clip.");
+      say("Fill in the gaps.", "The blue dots are measured scores. Gaussian process regression estimates the other <b>75 scores</b> from nearby observations. The fitted curve rises around the middle of the clip.");
       i = Math.min(15,Math.round(ease(clamp(u*1.45))*15));
       if (u>.74) i=6;
     } else if (s===3) {
@@ -274,6 +273,9 @@
       i = frames.reduce((j,f,k)=>Math.abs(f-target)<Math.abs(frames[j]-target)?k:j,0);
       say("D. Enjoy the ball.", "QSTAR asks the multiple-choice question using the final frames. The dog slows, bends down and settles with the ball between its paws. The model selects <b>D</b>, matching the reference answer.");
     }
+    el("arithmetic").hidden=s!==1;
+    el("plot").hidden=s===1;
+    player.classList.toggle("scoring",s===1);
     if (inspection!==null) {
       i=inspection;
       heat=s===3 || s===5 ? 0 : 1;
@@ -296,11 +298,11 @@
     paint("stamp",time(frame));
     paint("mode",heat>.4 ? "HEAT" : s===5 && inspection===null ? "VIDEO" : "RGB");
     filmstrip(frames,i);
-    plot(s,u,r,i,frames,inspection===null ? clamp((u-.42)*2.5) : 1);
+    if (s!==1) plot(s,u,r,i,frames,1);
     updateExcerpt(s===5 && inspection===null);
     paint("clock",clock(t));
     seek.value = t;
-    seek.setAttribute("aria-valuetext",phaseNames[s]+", "+clock(t)+" of 0:45");
+    seek.setAttribute("aria-valuetext",phaseNames[s]+", "+clock(t)+" of 0:58");
     seek.style.setProperty("--progress",t/duration*100+"%");
   }
   function controls() {
@@ -337,6 +339,20 @@
     controls();
     raf=requestAnimationFrame(tick);
   }
+  scoreSteps.forEach((button,i)=>button.addEventListener("click",()=> {
+    const keep = inspection;
+    run(times[1]+6*i);
+    inspection = keep;
+    render();
+  }));
+  const openScore = () => {
+    player.scrollIntoView({block:"center",behavior:reduced.matches?"instant":"smooth"});
+    run(times[1]);
+  };
+  el("jump-score").addEventListener("click",openScore);
+  window.addEventListener("hashchange",()=>{
+    if (location.hash==="#score") openScore();
+  });
   play.addEventListener("click",()=>isPlaying?pause():run());
   el("reset").addEventListener("click",()=>run(0));
   seek.addEventListener("input",()=>{
@@ -371,4 +387,8 @@
   },{threshold:[0,.5]}).observe(player);
   controls();
   render();
+  if (location.hash==="#score") {
+    entered=true;
+    window.addEventListener("load",openScore,{once:true});
+  }
 })();
